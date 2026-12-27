@@ -27,6 +27,29 @@ test("creates a topological execution plan", () => {
   assert.deepEqual(createExecutionPlan(sample).map((node) => node.id), ["a", "b"]);
 });
 
+test("keeps every node once in a converging graph", () => {
+  const graph: WorkflowDefinition = {
+    ...sample,
+    nodes: [
+      ...sample.nodes,
+      { id: "c", type: "http", position: { x: 2, y: 0 }, data: { label: "Parallel" } },
+      { id: "d", type: "output", position: { x: 3, y: 0 }, data: { label: "Join" } }
+    ],
+    edges: [
+      { id: "e1", source: "a", target: "b" },
+      { id: "e2", source: "a", target: "c" },
+      { id: "e3", source: "b", target: "d" },
+      { id: "e4", source: "c", target: "d" }
+    ]
+  };
+
+  const plan = createExecutionPlan(graph);
+  assert.equal(plan.length, graph.nodes.length);
+  assert.equal(new Set(plan.map((node) => node.id)).size, graph.nodes.length);
+  assert.ok(plan.findIndex((node) => node.id === "d") > plan.findIndex((node) => node.id === "b"));
+  assert.ok(plan.findIndex((node) => node.id === "d") > plan.findIndex((node) => node.id === "c"));
+});
+
 test("rejects cyclic dependencies during validation", () => {
   const cyclic = {
     ...sample,
