@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root { color-scheme: dark; --background: #090b10; --border: rgba(148,163,184,.13); }
+* { box-sizing: border-box; }
+html, body { min-height:100%; margin:0; }
+body { background:#090b10; color:#eef2f8; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+button { cursor:pointer; }
+.app-shell { min-height:100vh; display:flex; flex-direction:column; background:radial-gradient(ellipse at 48% -30%,rgba(103,80,210,.13),transparent 48%),#090b10; }
+.topbar { height:66px; display:flex; align-items:center; justify-content:space-between; padding:0 22px; border-bottom:1px solid var(--border); background:rgba(10,13,19,.9); }
+.brand-mark { width:34px;height:34px;display:grid;place-items:center;border-radius:11px;color:white;background:linear-gradient(145deg,#9a88ff,#6554d9); }
+.workspace { display:grid;grid-template-columns:240px minmax(0,1fr) 270px;min-height:calc(100vh - 66px); }
+.sidebar,.inspector { background:rgba(14,18,26,.86); }
+.sidebar { border-right:1px solid var(--border); }
+.inspector { border-left:1px solid var(--border); }
+.canvas-wrap { position:relative;min-width:0;min-height:calc(100vh - 66px);background-image:radial-gradient(rgba(148,163,184,.18) 1px,transparent 1px);background-size:22px 22px; }
+.react-flow__controls { overflow:hidden;border:1px solid var(--border)!important;border-radius:12px!important;background:#111722!important; }
+.react-flow__controls-button { background:#111722!important;border-bottom:1px solid var(--border)!important;fill:#aab4c4!important; }
+.react-flow__minimap { background:#111722!important;border:1px solid var(--border);border-radius:12px;overflow:hidden; }
+.react-flow__edge-path { stroke:#8170ef;stroke-width:1.8; }
+.react-flow__handle { width:9px!important;height:9px!important;background:#9b8cff!important;border:2px solid #171a25!important; }
+.node-card { width:220px;overflow:hidden;border-radius:13px;background:#141a24;border:1px solid rgba(148,163,184,.2);box-shadow:0 12px 32px rgba(0,0,0,.28); }
+.react-flow__node.selected .node-card { border-color:#9b8cff;box-shadow:0 0 0 2px rgba(155,140,255,.13),0 14px 38px rgba(0,0,0,.34); }
+.node-head { display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid var(--border); }
+.node-body { padding:10px 12px 12px;color:#8995a8;font-size:11px;line-height:1.55; }
+.node-icon { width:27px;height:27px;display:grid;place-items:center;border-radius:8px; }
+.palette-item { width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid transparent;border-radius:10px;text-align:left;color:#c4ccda; }
+.palette-item:hover { background:#1a2130;border-color:var(--border); }
+.muted-label { color:#7f8ba0;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase; }
+@media(max-width:1100px){.workspace{grid-template-columns:210px minmax(0,1fr)}.inspector{display:none}}
+@media(max-width:700px){.topbar{height:60px;padding:0 13px}.workspace{display:flex;min-height:calc(100vh - 60px)}.sidebar{display:none}.canvas-wrap{min-height:calc(100vh - 60px)}.desktop-only{display:none!important}}
