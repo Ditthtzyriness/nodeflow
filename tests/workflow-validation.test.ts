@@ -71,3 +71,84 @@ test("allows disconnected acyclic nodes", () => {
   };
   assert.equal(validateWorkflow(disconnected).valid, true);
 });
+
+
+test("rejects duplicate node IDs", () => {
+  const duplicated: WorkflowDefinition = {
+    ...sample,
+    nodes: [
+      ...sample.nodes,
+      { id: "a", type: "output", position: { x: 2, y: 2 }, data: { label: "Duplicate" } }
+    ]
+  };
+
+  const result = validateWorkflow(duplicated);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === "DUPLICATE_NODE_ID"));
+});
+
+test("rejects duplicate edge IDs", () => {
+  const duplicated: WorkflowDefinition = {
+    ...sample,
+    edges: [
+      ...sample.edges,
+      { id: "e1", source: "a", target: "b" }
+    ]
+  };
+
+  const result = validateWorkflow(duplicated);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === "DUPLICATE_EDGE_ID"));
+});
+
+test("rejects missing target references", () => {
+  const invalid: WorkflowDefinition = {
+    ...sample,
+    edges: [{ id: "e2", source: "a", target: "missing" }]
+  };
+
+  const result = validateWorkflow(invalid);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === "MISSING_TARGET"));
+});
+
+test("accepts an empty workflow graph", () => {
+  const empty: WorkflowDefinition = {
+    ...sample,
+    nodes: [],
+    edges: []
+  };
+
+  assert.equal(validateWorkflow(empty).valid, true);
+  assert.deepEqual(createExecutionPlan(empty), []);
+});
+
+test("respects dependencies in a complex branching graph", () => {
+  const graph: WorkflowDefinition = {
+    ...sample,
+    nodes: [
+      { id: "a", type: "trigger", position: { x: 0, y: 0 }, data: { label: "Start" } },
+      { id: "b", type: "http", position: { x: 1, y: 0 }, data: { label: "Branch A" } },
+      { id: "c", type: "http", position: { x: 1, y: 1 }, data: { label: "Branch B" } },
+      { id: "d", type: "condition", position: { x: 2, y: 0 }, data: { label: "Condition" } },
+      { id: "e", type: "output", position: { x: 3, y: 0 }, data: { label: "Finish" } }
+    ],
+    edges: [
+      { id: "e1", source: "a", target: "b" },
+      { id: "e2", source: "a", target: "c" },
+      { id: "e3", source: "b", target: "d" },
+      { id: "e4", source: "c", target: "d" },
+      { id: "e5", source: "d", target: "e" }
+    ]
+  };
+
+  const plan = createExecutionPlan(graph);
+  const positions = new Map(plan.map((node, index) => [node.id, index]));
+
+  assert.equal(plan.length, graph.nodes.length);
+  assert.ok(positions.get("a")! < positions.get("b")!);
+  assert.ok(positions.get("a")! < positions.get("c")!);
+  assert.ok(positions.get("b")! < positions.get("d")!);
+  assert.ok(positions.get("c")! < positions.get("d")!);
+  assert.ok(positions.get("d")! < positions.get("e")!);
+});
