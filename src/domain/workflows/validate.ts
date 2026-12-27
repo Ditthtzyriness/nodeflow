@@ -20,6 +20,14 @@ export function validateWorkflow(workflow: WorkflowDefinition): WorkflowValidati
   const outgoing = new Map([...ids].map((id) => [id, [] as string[]]));
 
   for (const [index, edge] of workflow.edges.entries()) {
+    if (!edge.id.trim()) {
+      issues.push({
+        code: "EDGE_ID_REQUIRED",
+        message: "Edge id is required.",
+        path: `edges[${index}].id`
+      });
+    }
+
     if (edgeIds.has(edge.id)) issues.push({ code: "DUPLICATE_EDGE_ID", message: `Duplicate edge id: ${edge.id}`, path: `edges[${index}].id` });
     edgeIds.add(edge.id);
     if (!ids.has(edge.source)) issues.push({ code: "MISSING_SOURCE", message: `Edge source does not exist: ${edge.source}`, path: `edges[${index}].source` });
