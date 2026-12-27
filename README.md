@@ -54,7 +54,8 @@ Open http://localhost:3000.
 | `npm run start` | Production server |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript checks |
-| `npm run check` | Lint and type checks |
+| `npm test` | Run the test suite with Node.js test runner and `tsx` |
+| `npm run check` | Run lint, type checks, and tests |
 
 ## Deploy to Vercel
 
