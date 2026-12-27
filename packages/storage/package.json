@@ -1,1 +1,0 @@
-{"name":"@nodeflow/storage","version":"0.3.0","private":true,"type":"module","exports":"./src/index.ts","dependencies":{"@nodeflow/contracts":"0.3.0"}}

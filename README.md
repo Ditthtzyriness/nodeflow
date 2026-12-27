@@ -1,55 +1,40 @@
 # NodeFlow
 
-**Visual workflow automation platform — modular TypeScript monorepo.**
+**Visual workflow automation for the web.**
 
-NodeFlow is an extensible workflow builder foundation with a Next.js visual editor, typed workflow contracts, graph validation, node SDK, execution planning, and adapter boundaries.
+NodeFlow is an open-source workflow builder foundation for designing automations on an interactive node canvas. Built with Next.js, React, TypeScript, and React Flow, with a deployment path designed for Vercel.
 
-> **Project status:** active foundation / early development. The visual editor is a graph editor. Core packages include validation, planning, SDK contracts, and in-memory development adapters. Production persistence, durable execution, authentication, and external integrations are not yet implemented.
+> **Current status:** early UI prototype. The canvas supports adding, connecting, selecting, editing, deleting, and exporting nodes. The Test Workflow action is a local UI preview only; it does not execute external requests or durable jobs yet.
 
-## Engineering architecture
+## Current features
 
-- **Web application:** Next.js App Router, React, TypeScript, Tailwind CSS, React Flow.
-- **Contracts:** workflow and execution data types.
-- **Workflow core:** graph validation and topological planning.
-- **Node SDK:** versioned node definitions and registry.
-- **Storage:** repository interfaces and in-memory development adapters.
-- **Queue:** job contract and in-memory development queue.
-- **Events:** typed asynchronous event bus.
-- **Observability:** structured JSON logger.
-- **Configuration:** validated runtime defaults.
+- Interactive node canvas powered by [React Flow](https://reactflow.dev/)
+- Trigger, HTTP request, condition, and output node types
+- Drag, connect, select, and delete nodes
+- Searchable node library and quick-add
+- Node inspector for editing labels
+- Export workflow graph as JSON or copy to clipboard
+- Minimap, zoom controls, and responsive dark workspace
 
-## Monorepo structure
+## Tech stack
 
-```text
-nodeflow/
-├── .github/                     # CI, ownership, PR templates
-├── app/                         # Next.js routes and application shell
-├── components/                  # React UI and workflow canvas
-├── docs/
-│   ├── adr/                     # Architecture decision records
-│   ├── ARCHITECTURE.md
-│   ├── DEVELOPMENT.md
-│   ├── INTEGRATIONS.md
-│   ├── SECURITY.md
-│   └── TESTING.md
-├── infra/                       # Deployment boundaries and infra decisions
-├── packages/
-│   ├── contracts/               # Shared workflow/execution contracts
-│   ├── workflow-core/           # Validation and topological planning
-│   ├── node-sdk/                # Extensible node API and registry
-│   ├── storage/                 # Repository interfaces + memory adapter
-│   ├── queue/                   # Job queue abstraction + memory adapter
-│   ├── events/                  # Typed event bus
-│   ├── observability/           # Structured logging
-│   └── config/                  # Runtime configuration
-├── services/                    # Future durable workers / schedulers
-├── src/                         # Current app domain and server modules
-├── tests/                       # Cross-cutting tests
-├── tooling/                     # Repository verification scripts
-└── package.json                 # npm workspace root
-```
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js App Router |
+| Language | TypeScript |
+| UI | React |
+| Styling | Tailwind CSS v4 |
+| Canvas | React Flow (@xyflow/react) |
+| State | Zustand |
+| Icons | Lucide |
+| Hosting | Vercel |
 
-## Quick start
+## Requirements
+
+- Node.js 20+
+- npm 10+
+
+## Getting started
 
 ```bash
 git clone https://github.com/Ditthtzyriness/nodeflow.git
@@ -58,37 +43,81 @@ npm install
 npm run dev
 ```
 
-## Quality gates
+Open http://localhost:3000.
 
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run check:workspaces
-npm run check
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Local development server |
+| `npm run build` | Production build |
+| `npm run start` | Production server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript checks |
+| `npm run check` | Lint and type checks |
+
+## Deploy to Vercel
+
+1. Import this repository at [vercel.com/new](https://vercel.com/new).
+2. Select the **Next.js** framework preset.
+3. Keep the default build command, `npm run build`.
+4. Keep the default output configuration.
+5. Deploy.
+
+No environment variables are required for this UI prototype. Database, authentication, AI, and execution services will be introduced in later milestones.
+
+## Repository structure
+
+```text
+app/
+  api/workflows/validate/route.ts
+  globals.css
+  layout.tsx
+  page.tsx
+components/
+  workflow-editor.tsx
+src/
+  domain/
+    executions/engine.ts
+    nodes/registry.ts
+    workflows/{types,validate,planner}.ts
+  server/
+    http/responses.ts
+    workflows/service.ts
+  shared/
+    constants/app.ts
+    utils/{cn,ids}.ts
+  store/workflow-store.ts
+tests/
+  workflow-validation.test.ts
+docs/
+  ARCHITECTURE.md
+  SECURITY.md
 ```
 
-## Vercel deployment
+The domain layer is framework-independent. API handlers validate untrusted workflow input before it reaches planning or execution. The current execution engine is deliberately conservative: it does not make arbitrary outbound HTTP requests.
 
-Import the repository and keep the **repository root** as the Vercel project root. Select the Next.js preset and use `npm run build`. The web application remains at the root while shared packages are managed as npm workspaces.
+## Roadmap
 
-No environment variables are required for the current prototype. Durable queues, database persistence, credentials, and production integrations will require provider configuration when implemented.
+- [ ] Versioned workflow schema and graph validation
+- [ ] Import workflow JSON
+- [ ] Undo/redo and keyboard shortcuts
+- [ ] Persistent workflows and version history
+- [ ] HTTP node configuration and response mapping
+- [ ] Safe execution engine, timeouts, retries, and idempotency
+- [ ] Webhook and scheduled triggers
+- [ ] Credentials vault and secret masking
+- [ ] Execution logs and step inspection
+- [ ] Custom node SDK and integration registry
+- [ ] AI-assisted workflow generation
+- [ ] Workspaces, access control, and templates
 
-## Security boundaries
+## Architecture and security principles
 
-Workflow JSON is untrusted input. Never evaluate user-supplied JavaScript. External HTTP nodes must enforce host allowlists, DNS/IP validation, private-network blocking, redirect policy, bounded timeouts, and response-size limits. Never expose credentials to browser code.
+The workflow graph is modeled as typed nodes and directed edges. Future execution must validate graph shape and node configuration on the server. Provider keys must never be exposed to browser code. Never execute arbitrary user-supplied JavaScript on the application server. Apply outbound host restrictions to mitigate SSRF, enforce execution limits, and mask secrets in logs.
 
-The in-memory storage and queue implementations are development adapters only. Vercel Functions are not a substitute for durable long-running workers.
-
-## Documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Development guide](docs/DEVELOPMENT.md)
-- [Integration design](docs/INTEGRATIONS.md)
-- [Security baseline](docs/SECURITY.md)
-- [Testing strategy](docs/TESTING.md)
-- [Architecture decisions](docs/adr/)
+Vercel Functions are suitable for bounded request/response operations. Long-running workflows should use durable queue or workflow infrastructure rather than relying on a single serverless invocation staying alive.
 
 ## License
 
-MIT.
+MIT. See [LICENSE](./LICENSE).

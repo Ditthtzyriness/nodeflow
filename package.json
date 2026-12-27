@@ -1,11 +1,8 @@
 {
   "name": "nodeflow",
-  "version": "0.3.0",
+  "version": "0.2.0",
   "private": true,
-  "workspaces": [
-    "packages/*"
-  ],
-  "description": "A modular visual workflow automation platform built with Next.js and a TypeScript workspace monorepo.",
+  "description": "A visual workflow automation platform built with Next.js, React Flow, and TypeScript.",
   "engines": {
     "node": ">=20.0.0"
   },
@@ -15,9 +12,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/workflow-validation.test.ts packages/workflow-core/src/index.test.ts",
-    "check:workspaces": "node tooling/scripts/check-workspaces.mjs",
-    "check": "npm run lint && npm run typecheck && npm test && npm run check:workspaces"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "test": "tsx --test tests/**/*.test.ts"
   },
   "dependencies": {
     "@xyflow/react": "^12.9.2",
@@ -41,4 +37,4 @@
     "typescript": "^5.9.2",
     "tsx": "^4.19.2"
   }
-}
+}\n

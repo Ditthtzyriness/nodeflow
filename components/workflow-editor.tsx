@@ -2,11 +2,11 @@
 
 import { useCallback, useMemo, useState } from "react";
 import {
-  addEdge, Background, Controls, MiniMap, ReactFlow, ReactFlowProvider,
+  addEdge, applyEdgeChanges, applyNodeChanges, Background, Controls, MiniMap, ReactFlow, ReactFlowProvider,
   Handle, Position, type Connection, type Edge, type Node, type NodeProps
 } from "@xyflow/react";
 import {
-  Activity, ArrowDownToLine, Bell, Bot, Check, ChevronDown, CircleHelp,
+  Activity, ArrowDownToLine, Bell, Bot, ChevronDown, CircleHelp,
   Code2, Copy, Database, GitBranch, Globe2, Layers3, MoreHorizontal,
   Play, Plus, Search, Settings2, Share2, Sparkles, Webhook, Workflow, Zap
 } from "lucide-react";
@@ -166,15 +166,7 @@ function CanvasEditor() {
             <button title="Copy workflow JSON" onClick={() => { void navigator.clipboard.writeText(JSON.stringify({ schemaVersion: 1, name, nodes, edges }, null, 2)); setStatus("Workflow JSON copied"); }} className="rounded-md p-2 text-slate-400 hover:bg-white/5"><Copy size={14} /></button>
             <button title="Add HTTP node" onClick={() => addNode("http")} className="rounded-md bg-violet-500/15 p-2 text-violet-200"><Plus size={14} /></button>
           </div>
-          <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={(changes) => {
-            setNodes((current) => current.map((node) => {
-              const change = changes.find((entry) => entry.id === node.id);
-              if (!change) return node;
-              if (change.type === "position" && change.position) return { ...node, position: change.position };
-              if (change.type === "select") return { ...node, selected: change.selected };
-              return node;
-            }).filter((node) => !changes.some((entry) => entry.id === node.id && entry.type === "remove")));
-          }} onEdgesChange={(changes) => setEdges((current) => current.filter((edge) => !changes.some((entry) => entry.id === edge.id && entry.type === "remove")))} onConnect={onConnect} onNodeClick={(_, node) => setSelected(node.id)} onPaneClick={() => setSelected(null)} fitView fitViewOptions={{ padding: .22 }} minZoom={.25} maxZoom={1.6} deleteKeyCode={["Backspace", "Delete"]} proOptions={{ hideAttribution: true }}>
+          <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={(changes) => setNodes((current) => applyNodeChanges(changes, current))} onEdgesChange={(changes) => setEdges((current) => applyEdgeChanges(changes, current))} onConnect={onConnect} onNodeClick={(_, node) => setSelected(node.id)} onPaneClick={() => setSelected(null)} fitView fitViewOptions={{ padding: .22 }} minZoom={.25} maxZoom={1.6} deleteKeyCode={["Backspace", "Delete"]} proOptions={{ hideAttribution: true }}>
             <Background color="#65718a" gap={22} size={1} /><Controls position="bottom-left" /><MiniMap position="bottom-right" nodeColor={(node) => styles[(node.data as Data).kind]?.color ?? "#8b83a8"} maskColor="rgba(7,10,15,.72)" />
           </ReactFlow>
           <div className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-4 rounded-lg border border-white/10 bg-[#10141c]/90 px-4 py-2 text-[10px] text-slate-500 shadow-xl md:flex"><span>Space to pan</span><span>Scroll to zoom</span><span>Drag nodes to arrange</span></div>
