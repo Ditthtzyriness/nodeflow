@@ -74,6 +74,7 @@ function CanvasEditor() {
   const [status, setStatus] = useState("All changes saved");
   const [running, setRunning] = useState(false);
   const [activePanel, setActivePanel] = useState<Panel>("builder");
+  const [mobileDrawer, setMobileDrawer] = useState<"library" | "inspector" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [toast, setToast] = useState("");
@@ -192,7 +193,7 @@ function CanvasEditor() {
       </div>
 
       <section className="nf-workspace">
-        <aside className="nf-sidebar">
+        <aside className={`nf-sidebar ${mobileDrawer === "library" ? "is-open" : ""}`}>
           <div className="nf-side-label">WORKSPACE</div>
           <nav className="nf-nav">
             <button className={activePanel === "builder" ? "active" : ""} onClick={() => setActivePanel("builder")}><LayoutDashboard size={17} /> Workflow builder <span className="nf-nav-shortcut">⌘ 1</span></button>
@@ -220,6 +221,7 @@ function CanvasEditor() {
           <div className="nf-sidebar-footer"><span className="nf-avatar">N</span><span><strong>Personal workspace</strong><small>Free plan · Local prototype</small></span><ChevronDown size={15} /></div>
         </aside>
 
+        {mobileDrawer && <button className="nf-drawer-backdrop" aria-label="Close panel" onClick={() => setMobileDrawer(null)} />}
         <div className="nf-canvas-area">
           <div className="nf-canvas-toolbar">
             <div><span className="nf-canvas-kicker">CANVAS</span><strong>Order processing</strong><span className="nf-live-badge"><i /> LOCAL</span></div>
@@ -233,7 +235,7 @@ function CanvasEditor() {
             <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes}
               onNodesChange={(changes) => { setNodes((current) => applyNodeChanges(changes, current)); setStatus("Unsaved changes"); }}
               onEdgesChange={(changes) => { setEdges((current) => applyEdgeChanges(changes, current)); setStatus("Unsaved changes"); }}
-              onConnect={onConnect} onNodeClick={(_, node) => setSelected(node.id)} onPaneClick={() => setSelected(null)}
+              onConnect={onConnect} onNodeClick={(_, node) => { setSelected(node.id); setActivePanel("builder"); if (window.matchMedia("(max-width: 900px)").matches) setMobileDrawer("inspector"); }} onPaneClick={() => setSelected(null)}
               fitView fitViewOptions={{ padding: 0.2 }} minZoom={0.2} maxZoom={1.7}
               deleteKeyCode={["Backspace", "Delete"]} proOptions={{ hideAttribution: true }}>
               <Background color="#d7dce6" gap={24} size={1} />
@@ -243,9 +245,15 @@ function CanvasEditor() {
             <div className="nf-canvas-hint"><span>⌘</span> Drag to connect <i /> Scroll to zoom <i /> Select a node to edit</div>
           </div>
           <div className="nf-canvas-footer"><span><span className="nf-green-dot" /> All systems operational</span><span>Workflow engine <strong>Preview mode</strong></span><span>Zoom and pan enabled</span></div>
+          <nav className="nf-mobile-dock" aria-label="Workspace tools">
+            <button onClick={() => setMobileDrawer(mobileDrawer === "library" ? null : "library")} aria-pressed={mobileDrawer === "library"}><Layers3 size={18} /><span>Nodes</span></button>
+            <button onClick={() => addNode("http")}><Plus size={19} /><span>Add step</span></button>
+            <button onClick={() => { setActivePanel("builder"); setMobileDrawer(mobileDrawer === "inspector" ? null : "inspector"); }} aria-pressed={mobileDrawer === "inspector"}><Settings2 size={18} /><span>Inspect</span></button>
+            <button onClick={() => { setActivePanel("history"); setMobileDrawer("inspector"); }}><Clock3 size={18} /><span>History</span></button>
+          </nav>
         </div>
 
-        <aside className="nf-inspector">
+        <aside className={`nf-inspector ${mobileDrawer === "inspector" ? "is-open" : ""}`}>
           {activePanel === "builder" ? <>
             <div className="nf-inspector-heading"><div><span className="nf-side-label">CONFIGURATION</span><h2>Inspector</h2></div><Settings2 size={18} /></div>
             {selectedNode ? <div className="nf-inspector-content">
