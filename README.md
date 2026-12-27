@@ -66,6 +66,37 @@ Open http://localhost:3000.
 
 No environment variables are required for this UI prototype. Database, authentication, AI, and execution services will be introduced in later milestones.
 
+## Repository structure
+
+```text
+app/
+  api/workflows/validate/route.ts
+  globals.css
+  layout.tsx
+  page.tsx
+components/
+  workflow-editor.tsx
+src/
+  domain/
+    executions/engine.ts
+    nodes/registry.ts
+    workflows/{types,validate,planner}.ts
+  server/
+    http/responses.ts
+    workflows/service.ts
+  shared/
+    constants/app.ts
+    utils/{cn,ids}.ts
+  store/workflow-store.ts
+tests/
+  workflow-validation.test.ts
+docs/
+  ARCHITECTURE.md
+  SECURITY.md
+```
+
+The domain layer is framework-independent. API handlers validate untrusted workflow input before it reaches planning or execution. The current execution engine is deliberately conservative: it does not make arbitrary outbound HTTP requests.
+
 ## Roadmap
 
 - [ ] Versioned workflow schema and graph validation

@@ -1,0 +1,1 @@
+export function createId(prefix = "node") { return `${prefix}_${crypto.randomUUID()}`; }
