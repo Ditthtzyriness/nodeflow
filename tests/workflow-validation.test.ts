@@ -152,3 +152,55 @@ test("respects dependencies in a complex branching graph", () => {
   assert.ok(positions.get("c")! < positions.get("d")!);
   assert.ok(positions.get("d")! < positions.get("e")!);
 });
+
+test("rejects empty workflow ID", () => {
+  const invalid = { ...sample, id: "" };
+  const result = validateWorkflow(invalid);
+
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === "WORKFLOW_ID_REQUIRED"));
+});
+
+test("rejects invalid workflow version", () => {
+  const invalid = { ...sample, version: 0 };
+  const result = validateWorkflow(invalid);
+
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === "INVALID_VERSION"));
+});
+
+test("rejects empty node IDs", () => {
+  const invalid: WorkflowDefinition = {
+    ...sample,
+    nodes: [
+      { ...sample.nodes[0], id: "" },
+      sample.nodes[1]
+    ]
+  };
+
+  const result = validateWorkflow(invalid);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === "NODE_ID_REQUIRED"));
+});
+
+test("rejects self-referencing edges", () => {
+  const invalid: WorkflowDefinition = {
+    ...sample,
+    edges: [{ id: "e1", source: "a", target: "a" }]
+  };
+
+  const result = validateWorkflow(invalid);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === "SELF_REFERENCE"));
+});
+
+test("rejects empty edge IDs", () => {
+  const invalid: WorkflowDefinition = {
+    ...sample,
+    edges: [{ id: "", source: "a", target: "b" }]
+  };
+
+  const result = validateWorkflow(invalid);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((issue) => issue.code === "EDGE_ID_REQUIRED"));
+});
